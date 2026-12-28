@@ -1,9 +1,16 @@
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef } from "react";
+import { useTheme } from "next-themes";
 import cvFile from "../assets/certificates/Thirshath-Morais.pdf";
 
 const HeroSection = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { resolvedTheme } = useTheme();
+  const isLightRef = useRef(false);
+
+  useEffect(() => {
+    isLightRef.current = resolvedTheme === "light";
+  }, [resolvedTheme]);
 
   const initParticles = useCallback(() => {
     const canvas = canvasRef.current;
@@ -29,6 +36,10 @@ const HeroSection = () => {
     let animId: number;
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isLight = isLightRef.current;
+      const particleHue = isLight ? "24, 95%, 45%" : "24, 100%, 50%";
+      const lineAlphaScale = isLight ? 0.16 : 0.1;
+
       particles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
@@ -36,7 +47,8 @@ const HeroSection = () => {
         if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(24, 100%, 50%, ${p.opacity})`;
+        const opacity = isLight ? Math.min(p.opacity + 0.15, 0.7) : p.opacity;
+        ctx.fillStyle = `hsla(${particleHue}, ${opacity})`;
         ctx.fill();
       });
 
@@ -50,7 +62,7 @@ const HeroSection = () => {
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `hsla(24, 100%, 50%, ${0.1 * (1 - dist / 150)})`;
+            ctx.strokeStyle = `hsla(${particleHue}, ${lineAlphaScale * (1 - dist / 150)})`;
             ctx.lineWidth = 0.5;
             ctx.stroke();
           }

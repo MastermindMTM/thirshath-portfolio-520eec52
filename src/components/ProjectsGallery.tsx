@@ -77,7 +77,7 @@ const ProjectsGallery = () => {
         </motion.div>
 
         <div className="mb-10 grid gap-4 border-y border-border/50 py-6 md:grid-cols-2">
-          <div className="flex flex-col gap-4 rounded-xl bg-secondary/30 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-border/60 bg-card/85 p-5 shadow-sm transition-colors dark:bg-secondary/40 dark:shadow-none sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-primary">Interactive 3D experience</p>
               <h3 className="mt-1 text-xl font-semibold text-foreground">Campus Overview</h3>
@@ -92,7 +92,7 @@ const ProjectsGallery = () => {
               Explore Campus <ExternalLink className="h-4 w-4" />
             </a>
           </div>
-          <div className="flex flex-col gap-4 rounded-xl bg-secondary/30 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-border/60 bg-card/85 p-5 shadow-sm transition-colors dark:bg-secondary/40 dark:shadow-none sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-primary">Interactive 3D product experience</p>
               <h3 className="mt-1 text-xl font-semibold text-foreground">3D Watch Showcase</h3>
@@ -176,7 +176,7 @@ const ProjectsGallery = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-background/95 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-background/90 backdrop-blur-md flex items-center justify-center p-4"
             onClick={() => setSelected(null)}
           >
             <motion.div

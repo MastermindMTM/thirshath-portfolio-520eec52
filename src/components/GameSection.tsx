@@ -152,7 +152,7 @@ const GameSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: Math.min(index * 0.04, 0.24) }}
-              className="group flex min-h-32 items-center justify-between gap-4 rounded-xl border border-border/60 bg-card/60 p-5 transition-colors hover:border-primary/60 hover:bg-secondary/50"
+              className="group flex min-h-32 items-center justify-between gap-4 rounded-xl border border-border/70 bg-card/90 p-5 shadow-sm transition-colors hover:border-primary/60 hover:bg-secondary/60 dark:bg-card/60 dark:shadow-none"
             >
               <div>
                 <span className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">

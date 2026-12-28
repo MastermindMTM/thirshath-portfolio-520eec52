@@ -33,35 +33,38 @@ const ContactSection = () => {
           className="glass rounded-2xl p-8 space-y-6"
         >
           <div>
-            <label className="text-sm text-muted-foreground mb-2 block">Name</label>
+            <label htmlFor="contact-name" className="text-sm text-muted-foreground mb-2 block">Name</label>
             <input
+              id="contact-name"
               type="text"
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full bg-secondary rounded-lg px-4 py-3 text-foreground border border-border focus:border-primary focus:outline-none transition-colors"
+              className="w-full bg-background/80 dark:bg-secondary/70 rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground border border-border focus:border-primary focus:outline-none transition-colors"
               placeholder="Your name"
             />
           </div>
           <div>
-            <label className="text-sm text-muted-foreground mb-2 block">Email</label>
+            <label htmlFor="contact-email" className="text-sm text-muted-foreground mb-2 block">Email</label>
             <input
+              id="contact-email"
               type="email"
               required
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="w-full bg-secondary rounded-lg px-4 py-3 text-foreground border border-border focus:border-primary focus:outline-none transition-colors"
+              className="w-full bg-background/80 dark:bg-secondary/70 rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground border border-border focus:border-primary focus:outline-none transition-colors"
               placeholder="you@email.com"
             />
           </div>
           <div>
-            <label className="text-sm text-muted-foreground mb-2 block">Message</label>
+            <label htmlFor="contact-message" className="text-sm text-muted-foreground mb-2 block">Message</label>
             <textarea
+              id="contact-message"
               required
               rows={5}
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
-              className="w-full bg-secondary rounded-lg px-4 py-3 text-foreground border border-border focus:border-primary focus:outline-none transition-colors resize-none"
+              className="w-full bg-background/80 dark:bg-secondary/70 rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground border border-border focus:border-primary focus:outline-none transition-colors resize-none"
               placeholder="Tell me about your project..."
             />
           </div>

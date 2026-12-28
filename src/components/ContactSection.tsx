@@ -3,6 +3,9 @@ import { motion } from "framer-motion";
 import { Mail, ExternalLink, Copy, Check } from "lucide-react";
 
 const EMAIL = "mthirshath@gmail.com";
+const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+  EMAIL
+)}&su=${encodeURIComponent("Portfolio Inquiry")}`;
 
 const ContactSection = () => {
   const [copied, setCopied] = useState(false);
@@ -36,7 +39,9 @@ const ContactSection = () => {
           </p>
 
           <a
-            href={`mailto:${EMAIL}?subject=${encodeURIComponent("Portfolio Inquiry")}`}
+            href={GMAIL_COMPOSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-base hover:opacity-90 transition-opacity glow-orange"
           >
             <Mail className="w-5 h-5" />
@@ -90,7 +95,9 @@ const ContactSection = () => {
             <ExternalLink className="w-4 h-4" /> LinkedIn
           </a>
           <a
-            href={`mailto:${EMAIL}`}
+            href={GMAIL_COMPOSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors text-sm"
           >
             <Mail className="w-4 h-4" /> Email

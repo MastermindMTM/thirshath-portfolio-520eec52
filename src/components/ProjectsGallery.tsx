@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ExternalLink } from "lucide-react";
+import { X, ExternalLink, Box, Eye } from "lucide-react";
+import TiltCard3D from "./TiltCard3D";
 
 import orchid from "@/assets/portfolio/orchid-closeup.webp";
 import desk from "@/assets/portfolio/desk-scene.webp";
@@ -21,7 +22,7 @@ import thirshathOldhouse13 from "@/assets/portfolio/thirshath-oldhouse13.webp";
 import thirshathReal from "@/assets/portfolio/thirshath-real.webp";
 import thirshathUntitled from "@/assets/portfolio/thirshath-untitled.webp";
 
-type Category = "All" | "3D Modeling" | "Animation" | "VFX" | "Character Design" | "Environment" | "Automotive";
+type Category = "All" | "3D Modeling" | "VFX" | "Character Design" | "Environment" | "Automotive";
 
 interface Project {
   id: number;
@@ -54,13 +55,39 @@ const projects: Project[] = [
   { id: 18, title: "Untitled Artwork", category: "3D Modeling", image: thirshathUntitled, description: "An experimental artwork exploring creative freedom in 3D space with abstract and stylized elements.", software: ["Blender"] },
 ];
 
-const categories: Category[] = ["All", "3D Modeling", "Environment", "Automotive", "VFX", "Character Design", "Animation"];
+const categories: Category[] = ["All", "3D Modeling", "Environment", "Automotive", "VFX", "Character Design"];
+
+const interactive3DExperiences = [
+  {
+    badge: "Live 3D Scene · WebGL",
+    title: "Campus Overview",
+    description: "Explore the campus in real-time 3D, from the academic core to the sports ground and hostels.",
+    cta: "Explore Campus",
+    href: "https://campusoverview101.netlify.app/",
+  },
+  {
+    badge: "Live 3D Product Showcase",
+    title: "3D Watch Showcase",
+    description: "Rotate, inspect, and interact with the Casio Royale MTM in a real-time 3D browser showcase.",
+    cta: "Explore Watch",
+    href: "https://casioroyalemtm.netlify.app/",
+  },
+];
 
 const ProjectsGallery = () => {
   const [filter, setFilter] = useState<Category>("All");
   const [selected, setSelected] = useState<Project | null>(null);
 
   const filtered = filter === "All" ? projects : projects.filter((p) => p.category === filter);
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selected]);
 
   return (
     <section id="projects" className="section-padding">
@@ -71,42 +98,35 @@ const ProjectsGallery = () => {
           viewport={{ once: true }}
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-2">
-            Project <span className="text-gradient">Gallery</span>
+            3D Project <span className="text-gradient">Gallery</span>
           </h2>
           <div className="w-16 h-1 bg-primary rounded mb-8" />
         </motion.div>
 
-        <div className="mb-10 grid gap-4 border-y border-border/50 py-6 md:grid-cols-2">
-          <div className="flex flex-col gap-4 rounded-xl border border-border/60 bg-card/85 p-5 shadow-sm transition-colors dark:bg-secondary/40 dark:shadow-none sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-primary">Interactive 3D experience</p>
-              <h3 className="mt-1 text-xl font-semibold text-foreground">Campus Overview</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Explore the campus in 3D, from the academic core to the sports ground and hostels.</p>
-            </div>
-            <a
-              href="https://steep-truth-d890.mthirshath.workers.dev/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              Explore Campus <ExternalLink className="h-4 w-4" />
-            </a>
-          </div>
-          <div className="flex flex-col gap-4 rounded-xl border border-border/60 bg-card/85 p-5 shadow-sm transition-colors dark:bg-secondary/40 dark:shadow-none sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-primary">Interactive 3D product experience</p>
-              <h3 className="mt-1 text-xl font-semibold text-foreground">3D Watch Showcase</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Explore the Casio Royale MTM in an interactive 3D showcase.</p>
-            </div>
-            <a
-              href="https://casioroyalemtm.netlify.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              Explore Watch <ExternalLink className="h-4 w-4" />
-            </a>
-          </div>
+        {/* Featured Interactive 3D Experiences */}
+        <div className="mb-10 grid gap-5 border-y border-border/50 py-7 md:grid-cols-2">
+          {interactive3DExperiences.map((exp) => (
+            <TiltCard3D key={exp.title} maxTilt={5} className="rounded-2xl">
+              <div className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-border/70 bg-card/90 p-6 shadow-sm transition-colors hover:border-primary/60 dark:bg-secondary/35 dark:shadow-none sm:flex-row sm:items-center">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">
+                    <Box className="h-3.5 w-3.5" />
+                    {exp.badge}
+                  </span>
+                  <h3 className="mt-2.5 text-xl font-bold text-foreground">{exp.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{exp.description}</p>
+                </div>
+                <a
+                  href={exp.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 glow-orange"
+                >
+                  {exp.cta} <ExternalLink className="h-4 w-4" />
+                </a>
+              </div>
+            </TiltCard3D>
+          ))}
         </div>
 
         {/* Filter tabs */}
@@ -114,55 +134,71 @@ const ProjectsGallery = () => {
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setFilter(cat)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${filter === cat
-                  ? "bg-primary text-primary-foreground"
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                filter === cat
+                  ? "bg-primary text-primary-foreground shadow-sm"
                   : "bg-secondary text-secondary-foreground hover:bg-muted"
-                }`}
+              }`}
             >
               {cat}
             </button>
           ))}
         </div>
 
-        {/* Grid */}
+        {/* 3D Tilt Grid */}
         <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <AnimatePresence mode="popLayout">
             {filtered.map((project) => (
               <motion.div
                 key={project.id}
                 layout
-                initial={{ opacity: 0, scale: 0.9 }}
+                initial={{ opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
+                exit={{ opacity: 0, scale: 0.92 }}
                 transition={{ duration: 0.3 }}
-                className="group relative rounded-xl overflow-hidden cursor-pointer glass"
-                onClick={() => setSelected(project)}
               >
-                <div className="aspect-video overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                </div>
-                {/* Hover overlay */}
-                <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                  <span className="px-6 py-2 rounded-lg border border-primary text-primary font-semibold text-sm">
-                    View Project
-                  </span>
-                </div>
-                <div className="p-4">
-                  <h3 className="font-semibold text-foreground">{project.title}</h3>
-                  <span className="text-xs text-primary">{project.category}</span>
-                  <div className="flex gap-1 mt-2">
-                    {project.software.map((s) => (
-                      <span key={s} className="text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded">
-                        {s}
+                <TiltCard3D
+                  maxTilt={6}
+                  className="group rounded-xl overflow-hidden cursor-pointer glass hover:border-primary/50 transition-colors"
+                  onClick={() => setSelected(project)}
+                >
+                  <div className="relative aspect-video overflow-hidden">
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                    {/* Hover overlay scoped to thumbnail only so title/tags stay crisp */}
+                    <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
+                      <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary text-primary-foreground font-semibold text-xs shadow-md">
+                        <Eye className="h-3.5 w-3.5" />
+                        Inspect Render
                       </span>
-                    ))}
+                    </div>
                   </div>
-                </div>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                        {project.title}
+                      </h3>
+                      <span className="text-[11px] font-medium text-primary shrink-0">
+                        {project.category}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 mt-2.5">
+                      {project.software.map((s) => (
+                        <span
+                          key={s}
+                          className="text-xs bg-secondary text-secondary-foreground px-2.5 py-0.5 rounded-md font-medium"
+                        >
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </TiltCard3D>
               </motion.div>
             ))}
           </AnimatePresence>
@@ -173,6 +209,9 @@ const ProjectsGallery = () => {
       <AnimatePresence>
         {selected && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selected.title}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -180,40 +219,53 @@ const ProjectsGallery = () => {
             onClick={() => setSelected(null)}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="glass rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+              exit={{ scale: 0.92, opacity: 0 }}
+              className="glass rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="relative">
-                <img src={selected.image} alt={selected.title} className="w-full aspect-video object-cover rounded-t-2xl" />
+              <div className="relative bg-black/20 dark:bg-black/40">
+                <img
+                  src={selected.image}
+                  alt={selected.title}
+                  className="w-full max-h-[55vh] object-contain rounded-t-2xl"
+                />
                 <button
+                  type="button"
                   onClick={() => setSelected(null)}
+                  aria-label="Close modal"
                   className="absolute top-4 right-4 p-2 rounded-full glass hover:border-primary/50"
                 >
                   <X className="w-5 h-5 text-foreground" />
                 </button>
               </div>
-              <div className="p-8">
-                <span className="text-xs text-primary font-medium">{selected.category}</span>
-                <h3 className="text-2xl font-bold text-foreground mt-1 mb-4">{selected.title}</h3>
-                <p className="text-muted-foreground leading-relaxed mb-6">{selected.description}</p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {selected.software.map((s) => (
-                    <span key={s} className="text-sm bg-secondary text-secondary-foreground px-3 py-1 rounded-lg">
-                      {s}
-                    </span>
-                  ))}
+              <div className="p-6 md:p-8">
+                <span className="text-xs text-primary font-semibold uppercase tracking-wider">
+                  {selected.category}
+                </span>
+                <h3 className="text-2xl font-bold text-foreground mt-1 mb-3">{selected.title}</h3>
+                <p className="text-muted-foreground leading-relaxed mb-5">{selected.description}</p>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap gap-2">
+                    {selected.software.map((s) => (
+                      <span
+                        key={s}
+                        className="text-sm bg-secondary text-secondary-foreground px-3 py-1 rounded-lg font-medium"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                  <a
+                    href="https://www.artstation.com/ghost1020032"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-primary hover:opacity-80 transition-opacity text-sm font-semibold"
+                  >
+                    View on ArtStation <ExternalLink className="w-4 h-4" />
+                  </a>
                 </div>
-                <a
-                  href="https://www.artstation.com/ghost1020032"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-primary hover:opacity-80 transition-opacity text-sm font-medium"
-                >
-                  View on ArtStation <ExternalLink className="w-4 h-4" />
-                </a>
               </div>
             </motion.div>
           </motion.div>

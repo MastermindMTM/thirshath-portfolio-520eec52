@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { Box } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
 const navLinks = [
   { label: "Home", href: "#hero" },
   { label: "About", href: "#about" },
-  { label: "Portfolio", href: "#portfolio" },
   { label: "Projects", href: "#projects" },
-  { label: "Game", href: "#game" },
+  { label: "Games", href: "#game" },
   { label: "Certifications", href: "#certifications" },
   { label: "Contact", href: "#contact" },
 ];
@@ -27,12 +27,17 @@ const Navbar = () => {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "glass shadow-lg" : "bg-transparent"
-        }`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled ? "glass shadow-lg" : "bg-transparent"
+      }`}
     >
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        <a href="#hero" className="text-xl font-bold text-gradient">
-          TM
+        <a href="#hero" className="inline-flex items-center gap-2 text-xl font-bold">
+          <Box className="h-5 w-5 text-primary" />
+          <span className="text-gradient">TM</span>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border border-border rounded px-1.5 py-0.5">
+            3D
+          </span>
         </a>
 
         {/* Desktop */}

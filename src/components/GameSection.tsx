@@ -5,6 +5,59 @@ import bgImage from "@/assets/img/bg.jpeg";
 const GAME_URL =
   "https://play.unity.com/en/games/603eca37-a5cd-4cc5-9167-0b1692b5abe7/output";
 
+const games = [
+  {
+    title: "Unity WebGL Game 1",
+    platform: "Unity WebGL",
+    url: "https://play.unity.com/api/v1/games/game/cd6ff8bd-f52f-4813-a550-6b7fe3e40bc5/build/latest/frame",
+  },
+  {
+    title: "Unity WebGL Game 2",
+    platform: "Unity WebGL",
+    url: "https://play.unity.com/api/v1/games/game/ebad82b5-88d1-452e-922a-1009b43a3ea2/build/latest/frame",
+  },
+  {
+    title: "Pillowfort Experiment 1",
+    platform: "Google Labs · Pillowfort",
+    url: "https://labs.google.com/pillowfort/g/86c8e520-1d5d-4f18-b104-ba474baca4d8",
+  },
+  {
+    title: "Pillowfort Experiment 2",
+    platform: "Google Labs · Pillowfort",
+    url: "https://labs.google.com/pillowfort/g/76186f7a-7f31-4e75-b916-1294d1e9619f",
+  },
+  {
+    title: "Pillowfort Experiment 3",
+    platform: "Google Labs · Pillowfort",
+    url: "https://labs.google.com/pillowfort/g/60ca06ba-932d-4000-8d2f-c20023787171",
+  },
+  {
+    title: "Pillowfort Experiment 4",
+    platform: "Google Labs · Pillowfort",
+    url: "https://labs.google.com/pillowfort/g/bee41325-53c2-42f7-9fc3-71224fca59df",
+  },
+  {
+    title: "Pillowfort Experiment 5",
+    platform: "Google Labs · Pillowfort",
+    url: "https://labs.google.com/pillowfort/g/49e5690d-b042-4a66-9da1-0da7be360899",
+  },
+  {
+    title: "Pillowfort Experiment 6",
+    platform: "Google Labs · Pillowfort",
+    url: "https://labs.google.com/pillowfort/g/7aeca5c4-94d3-4a77-a6aa-8ccae2ec59c9",
+  },
+  {
+    title: "Christmas Gokart",
+    platform: "Unity WebGL",
+    url: "https://play.unity.com/en/games/b4835f1f-a886-498f-a1b3-eceb1c40f8cc/christmas-gokart",
+  },
+  {
+    title: "The Last Ark",
+    platform: "Unity WebGL",
+    url: "https://play.unity.com/en/games/b0e2dee0-0ecd-4bd9-8119-d5aca78a13f7/the-last-ark",
+  },
+];
+
 const GameSection = () => {
   return (
     <section id="game" className="section-padding">
@@ -16,12 +69,12 @@ const GameSection = () => {
           viewport={{ once: true }}
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-2">
-            <span className="text-gradient">Game</span>
+            <span className="text-gradient">Games</span>
           </h2>
           <div className="w-16 h-1 bg-primary rounded mb-4" />
           <p className="flex items-center gap-2 text-sm text-muted-foreground mb-10">
             <Monitor className="w-4 h-4" />
-            This game is best experienced on a PC browser — not supported on mobile devices.
+            Explore interactive projects created with Unity and Google Labs Pillowfort.
           </p>
         </motion.div>
 
@@ -87,6 +140,31 @@ const GameSection = () => {
             </div>
           </div>
         </motion.a>
+
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {games.map((game, index) => (
+            <motion.a
+              key={game.url}
+              href={game.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: Math.min(index * 0.04, 0.24) }}
+              className="group flex min-h-32 items-center justify-between gap-4 rounded-xl border border-border/60 bg-card/60 p-5 transition-colors hover:border-primary/60 hover:bg-secondary/50"
+            >
+              <div>
+                <span className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+                  <Gamepad2 className="h-4 w-4" />
+                  {game.platform}
+                </span>
+                <h3 className="font-semibold text-foreground">{game.title}</h3>
+              </div>
+              <ExternalLink className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+            </motion.a>
+          ))}
+        </div>
       </div>
     </section>
   );

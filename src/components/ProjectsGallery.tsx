@@ -76,20 +76,37 @@ const ProjectsGallery = () => {
           <div className="w-16 h-1 bg-primary rounded mb-8" />
         </motion.div>
 
-        <div className="mb-10 flex flex-col gap-4 border-y border-border/50 py-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-primary">Interactive 3D experience</p>
-            <h3 className="mt-1 text-xl font-semibold text-foreground">Campus Overview</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Explore the campus in 3D, from the academic core to the sports ground and hostels.</p>
+        <div className="mb-10 grid gap-4 border-y border-border/50 py-6 md:grid-cols-2">
+          <div className="flex flex-col gap-4 rounded-xl bg-secondary/30 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-primary">Interactive 3D experience</p>
+              <h3 className="mt-1 text-xl font-semibold text-foreground">Campus Overview</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Explore the campus in 3D, from the academic core to the sports ground and hostels.</p>
+            </div>
+            <a
+              href="https://steep-truth-d890.mthirshath.workers.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              Explore Campus <ExternalLink className="h-4 w-4" />
+            </a>
           </div>
-          <a
-            href="https://steep-truth-d890.mthirshath.workers.dev/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-fit items-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            Explore Campus <ExternalLink className="h-4 w-4" />
-          </a>
+          <div className="flex flex-col gap-4 rounded-xl bg-secondary/30 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-primary">Interactive 3D product experience</p>
+              <h3 className="mt-1 text-xl font-semibold text-foreground">3D Watch Showcase</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Explore the Casio Royale MTM in an interactive 3D showcase.</p>
+            </div>
+            <a
+              href="https://casioroyalemtm.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              Explore Watch <ExternalLink className="h-4 w-4" />
+            </a>
+          </div>
         </div>
 
         {/* Filter tabs */}

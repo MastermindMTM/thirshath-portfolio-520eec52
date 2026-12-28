@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, ExternalLink, Send, Copy, Check } from "lucide-react";
 
-const EMAIL = "thirshathmorais@gmail.com";
+const EMAIL = "mthirshath@gmail.com";
 
 const ContactSection = () => {
   const [form, setForm] = useState({ name: "", email: "", message: "" });

@@ -10,51 +10,61 @@ const games = [
   {
     title: "Midnight Spark",
     platform: "Unity WebGL",
+    thumbnail: "/games/midnight-spark.jpg",
     url: "https://play.unity.com/api/v1/games/game/cd6ff8bd-f52f-4813-a550-6b7fe3e40bc5/build/latest/frame",
   },
   {
     title: "The Lamplighter of Fogmere",
     platform: "Unity WebGL",
+    thumbnail: "/games/lamplighter-of-fogmere.jpg",
     url: "https://play.unity.com/api/v1/games/game/ebad82b5-88d1-452e-922a-1009b43a3ea2/build/latest/frame",
   },
   {
     title: "Chess 10 Dominion",
     platform: "Google Labs · Pillowfort",
+    thumbnail: "/games/chess-10-dominion.jpg",
     url: "https://labs.google.com/pillowfort/g/86c8e520-1d5d-4f18-b104-ba474baca4d8",
   },
   {
     title: "Whispering Woods",
     platform: "Google Labs · Pillowfort",
+    thumbnail: "/games/whispering-woods.jpg",
     url: "https://labs.google.com/pillowfort/g/76186f7a-7f31-4e75-b916-1294d1e9619f",
   },
   {
     title: "Fogmere Postman",
     platform: "Google Labs · Pillowfort",
+    thumbnail: "/games/fogmere-postman.jpg",
     url: "https://labs.google.com/pillowfort/g/60ca06ba-932d-4000-8d2f-c20023787171",
   },
   {
     title: "Fogmere Lamplighter",
     platform: "Google Labs · Pillowfort",
+    thumbnail: "/games/fogmere-lamplighter.jpg",
     url: "https://labs.google.com/pillowfort/g/bee41325-53c2-42f7-9fc3-71224fca59df",
   },
   {
     title: "Void Wreck Salvage",
     platform: "Google Labs · Pillowfort",
+    thumbnail: "/games/void-wreck-salvage.jpg",
     url: "https://labs.google.com/pillowfort/g/49e5690d-b042-4a66-9da1-0da7be360899",
   },
   {
     title: "Keeper of the Tides",
     platform: "Google Labs · Pillowfort",
+    thumbnail: "/games/keeper-of-the-tides.jpg",
     url: "https://labs.google.com/pillowfort/g/7aeca5c4-94d3-4a77-a6aa-8ccae2ec59c9",
   },
   {
     title: "Christmas Gokart",
     platform: "Unity WebGL",
+    thumbnail: "/games/christmas-gokart.jpg",
     url: "https://play.unity.com/en/games/b4835f1f-a886-498f-a1b3-eceb1c40f8cc/christmas-gokart",
   },
   {
     title: "The Last Ark",
     platform: "Unity WebGL",
+    thumbnail: "/games/the-last-ark.jpg",
     url: "https://play.unity.com/en/games/b0e2dee0-0ecd-4bd9-8119-d5aca78a13f7/the-last-ark",
   },
 ];
@@ -74,7 +84,7 @@ const GameSection = () => {
           </h2>
           <div className="w-16 h-1 bg-primary rounded mb-4" />
           <p className="flex items-center gap-2 text-sm text-muted-foreground mb-10">
-            <Monitor className="w-4 h-4 text-primary" />
+            <Monitor className="w-4 h-4 shrink-0 text-primary" />
             Playable 3D worlds &amp; interactive prototypes built with Unity WebGL and Google Labs Pillowfort.
           </p>
         </motion.div>
@@ -138,8 +148,8 @@ const GameSection = () => {
           </TiltCard3D>
         </motion.div>
 
-        {/* Playable Games Grid */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Playable Games Grid with Individual Thumbnails */}
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {games.map((game, index) => {
             const isUnity = game.platform.includes("Unity");
             return (
@@ -155,29 +165,47 @@ const GameSection = () => {
                     href={game.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex h-full min-h-[136px] flex-col justify-between gap-4 rounded-xl border border-border/70 bg-card/90 p-5 shadow-sm transition-all duration-300 hover:border-primary/60 hover:bg-secondary/50 dark:bg-card/65 dark:shadow-none"
+                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-border/70 bg-card/90 shadow-sm transition-all duration-300 hover:border-primary/60 dark:bg-card/65 dark:shadow-none"
                   >
-                    <div className="flex items-start justify-between gap-3">
+                    {/* Game Thumbnail */}
+                    <div className="relative aspect-video w-full overflow-hidden bg-muted">
+                      <img
+                        src={game.thumbnail}
+                        alt={`${game.title} thumbnail`}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+
+                      {/* Platform badge */}
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${
-                          isUnity
-                            ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
-                            : "bg-primary/15 text-primary"
+                        className={`absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider backdrop-blur-md ${
+                          isUnity ? "text-orange-300" : "text-purple-200"
                         }`}
                       >
                         {isUnity ? (
-                          <Gamepad2 className="h-3.5 w-3.5" />
+                          <Gamepad2 className="h-3 w-3 text-orange-400" />
                         ) : (
-                          <Sparkles className="h-3.5 w-3.5" />
+                          <Sparkles className="h-3 w-3 text-purple-300" />
                         )}
                         {game.platform}
                       </span>
-                      <span className="font-mono text-xs text-muted-foreground/70">
+
+                      {/* Index number */}
+                      <span className="absolute top-3 right-3 rounded-full bg-black/55 px-2 py-0.5 font-mono text-[10px] text-white/80 backdrop-blur-md">
                         {String(index + 1).padStart(2, "0")}
                       </span>
+
+                      {/* Hover play icon */}
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/95 text-primary-foreground shadow-lg shadow-primary/30 transition-transform duration-300 group-hover:scale-110">
+                          <Play className="ml-0.5 h-5 w-5 fill-current" />
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="flex items-end justify-between gap-3">
+                    {/* Card Footer */}
+                    <div className="flex flex-1 items-center justify-between gap-3 p-4">
                       <h3 className="text-base font-bold text-foreground transition-colors group-hover:text-primary">
                         {game.title}
                       </h3>

@@ -52,7 +52,7 @@ const projects: Project[] = [
   { id: 15, title: "Old House – Detail", category: "Environment", image: thirshathOldhouse6, description: "A close-up detail shot of the old house showcasing material realism and surface imperfections.", software: ["Blender"] },
   { id: 16, title: "Old House – Wide Shot", category: "Environment", image: thirshathOldhouse13, description: "A cinematic wide-angle shot of the old house environment with volumetric fog and natural lighting.", software: ["Blender"] },
   { id: 17, title: "Realistic Portrait", category: "Character Design", image: thirshathReal, description: "A realistic portrait render focusing on skin shaders, subsurface scattering, and lifelike detail.", software: ["Blender", "ZBrush"] },
-  { id: 18, title: "Untitled Artwork", category: "3D Modeling", image: thirshathUntitled, description: "An experimental artwork exploring creative freedom in 3D space with abstract and stylized elements.", software: ["Blender"] },
+  { id: 18, title: "Monster Sculpt", category: "Character Design", image: thirshathUntitled, description: "A stylized 3D monster sculpt focusing on creature anatomy, bold forms, and dramatic surface detailing.", software: ["Blender"] },
 ];
 
 const categories: Category[] = ["All", "3D Modeling", "Environment", "Automotive", "VFX", "Character Design"];

@@ -130,9 +130,15 @@ const AboutSection = () => {
             className="md:col-span-5"
           >
             <div className="relative h-[430px] sm:h-[460px] md:h-[490px] w-full overflow-hidden rounded-2xl glass shadow-xl">
-              {/* Subtle ambient backdrop glow */}
+              {/* Subtle ambient backdrop glow (lightweight radial gradient) */}
               <div className="pointer-events-none absolute inset-0 bg-3d-grid opacity-35" />
-              <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 h-72 w-72 rounded-full bg-primary/20 blur-[100px]" />
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(circle 220px at 50% 42%, hsl(var(--primary) / 0.18), transparent 72%)",
+                }}
+              />
 
               {/* Top HUD */}
               <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">

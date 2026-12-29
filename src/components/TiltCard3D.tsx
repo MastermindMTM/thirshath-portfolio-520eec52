@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
 
 interface TiltCard3DProps {
@@ -18,6 +18,14 @@ const TiltCard3D = ({
 }: TiltCard3DProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
+  const [enableTilt, setEnableTilt] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setEnableTilt(canHover && !reduced && window.innerWidth >= 768);
+  }, []);
 
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
@@ -28,6 +36,15 @@ const TiltCard3D = ({
   const rotateY = useSpring(rawRotateY, { stiffness: 260, damping: 24, mass: 0.5 });
 
   const glareBg = useMotionTemplate`radial-gradient(280px circle at ${glareX}% ${glareY}%, hsl(var(--primary) / 0.16), transparent 72%)`;
+
+  // Zero-overhead plain wrapper on mobile / touch devices to keep scrolling locked at 60fps
+  if (!enableTilt) {
+    return (
+      <div onClick={onClick} className={`relative h-full ${className}`}>
+        {children}
+      </div>
+    );
+  }
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = ref.current;

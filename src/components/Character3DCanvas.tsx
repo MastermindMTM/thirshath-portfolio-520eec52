@@ -65,16 +65,20 @@ const Character3DCanvas = ({
       return;
     }
 
+    const isMobile = window.innerWidth < 768;
     const width = container.clientWidth || 420;
     const height = container.clientHeight || 520;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Skip expensive shadow depth pass on mobile GPUs
+    renderer.shadowMap.enabled = !isMobile;
+    if (!isMobile) {
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -87,9 +91,11 @@ const Character3DCanvas = ({
 
     const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.2);
     keyLight.position.set(2.4, 3.2, 3.0);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.bias = -0.0005;
+    if (!isMobile) {
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.bias = -0.0005;
+    }
     scene.add(keyLight);
 
     const rimOrange = new THREE.DirectionalLight(0xff8429, 2.6);
@@ -192,75 +198,80 @@ const Character3DCanvas = ({
     applyVisualsRef.current = applyVisuals;
     applyVisuals();
 
-    // Load GLB avatar
+    // Lazy-load GLB avatar only when user scrolls near the About section
     const loader = new GLTFLoader();
     let disposed = false;
+    let modelLoadStarted = false;
 
-    loader.load(
-      "/models/character.glb",
-      (gltf) => {
-        if (disposed) return;
+    const startModelLoad = () => {
+      if (modelLoadStarted || disposed) return;
+      modelLoadStarted = true;
+      loader.load(
+        "/models/character.glb",
+        (gltf) => {
+          if (disposed) return;
 
-        const root = gltf.scene;
-        avatarRoot = root;
+          const root = gltf.scene;
+          avatarRoot = root;
 
-        root.traverse((obj) => {
-          if ((obj as THREE.Mesh).isMesh) {
-            const mesh = obj as THREE.Mesh;
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
-            mesh.frustumCulled = false;
+          root.traverse((obj) => {
+            if ((obj as THREE.Mesh).isMesh) {
+              const mesh = obj as THREE.Mesh;
+              mesh.castShadow = !isMobile;
+              mesh.receiveShadow = !isMobile;
+              mesh.frustumCulled = false;
 
-            const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-            mats.forEach((m) => {
-              if (m instanceof THREE.MeshStandardMaterial) {
-                characterMaterials.push(m);
-              }
-            });
+              const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+              mats.forEach((m) => {
+                if (m instanceof THREE.MeshStandardMaterial) {
+                  characterMaterials.push(m);
+                }
+              });
+            }
+
+            if ((obj as THREE.Bone).isBone) {
+              const bone = obj as THREE.Bone;
+              bones[bone.name] = bone;
+              restQuats[bone.name] = bone.quaternion.clone();
+            }
+          });
+
+          // Ground character cleanly onto pedestal top (y = 0)
+          const box = new THREE.Box3().setFromObject(root);
+          const center = box.getCenter(new THREE.Vector3());
+          root.position.x -= center.x;
+          root.position.z -= center.z;
+          root.position.y -= box.min.y;
+
+          stageGroup.add(root);
+
+          // Build SkeletonHelper for "Rig" view mode
+          const helper = new THREE.SkeletonHelper(root);
+          helper.visible = viewModeRef.current === "rig";
+          const helperMat = helper.material as THREE.LineBasicMaterial;
+          helperMat.color.setHex(0x38bdf8);
+          helperMat.depthTest = false;
+          helperMat.transparent = true;
+          helperMat.opacity = 0.95;
+          helper.renderOrder = 10;
+          scene.add(helper);
+          skeletonHelper = helper;
+
+          applyVisuals();
+          setLoading(false);
+        },
+        (progress) => {
+          if (progress.total > 0) {
+            setLoadProgress(Math.round((progress.loaded / progress.total) * 100));
           }
-
-          if ((obj as THREE.Bone).isBone) {
-            const bone = obj as THREE.Bone;
-            bones[bone.name] = bone;
-            restQuats[bone.name] = bone.quaternion.clone();
-          }
-        });
-
-        // Ground character cleanly onto pedestal top (y = 0)
-        const box = new THREE.Box3().setFromObject(root);
-        const center = box.getCenter(new THREE.Vector3());
-        root.position.x -= center.x;
-        root.position.z -= center.z;
-        root.position.y -= box.min.y;
-
-        stageGroup.add(root);
-
-        // Build SkeletonHelper for "Rig" view mode
-        const helper = new THREE.SkeletonHelper(root);
-        helper.visible = viewModeRef.current === "rig";
-        const helperMat = helper.material as THREE.LineBasicMaterial;
-        helperMat.color.setHex(0x38bdf8);
-        helperMat.depthTest = false;
-        helperMat.transparent = true;
-        helperMat.opacity = 0.95;
-        helper.renderOrder = 10;
-        scene.add(helper);
-        skeletonHelper = helper;
-
-        applyVisuals();
-        setLoading(false);
-      },
-      (progress) => {
-        if (progress.total > 0) {
-          setLoadProgress(Math.round((progress.loaded / progress.total) * 100));
+        },
+        () => {
+          if (disposed) return;
+          setErrorMsg("Unable to load 3D character model.");
+          setLoading(false);
         }
-      },
-      () => {
-        if (disposed) return;
-        setErrorMsg("Unable to load 3D character model.");
-        setLoading(false);
-      }
-    );
+      );
+    };
 
     // Helper: smoothly blend a bone toward restQuat * Euler(dx, dy, dz)
     const tmpEuler = new THREE.Euler();
@@ -328,7 +339,9 @@ const Character3DCanvas = ({
     canvasEl.addEventListener("pointerup", onPointerUp);
     canvasEl.addEventListener("pointercancel", onPointerUp);
     canvasEl.addEventListener("dblclick", onDoubleClick);
-    window.addEventListener("mousemove", onWindowMouseMove, { passive: true });
+    if (!isMobile) {
+      window.addEventListener("mousemove", onWindowMouseMove, { passive: true });
+    }
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -347,9 +360,15 @@ const Character3DCanvas = ({
     const desiredLookAt = new THREE.Vector3(0, 1.0, 0);
 
     let animId = 0;
+    let isInView = false;
+    let isTabVisible = !document.hidden;
     const clock = new THREE.Clock();
 
     const animate = () => {
+      if (!isInView || !isTabVisible) {
+        animId = 0;
+        return;
+      }
       animId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
@@ -436,11 +455,49 @@ const Character3DCanvas = ({
       renderer.render(scene, camera);
     };
 
-    animate();
+    const syncLoop = () => {
+      if (isInView && isTabVisible && animId === 0) {
+        animId = requestAnimationFrame(animate);
+      } else if ((!isInView || !isTabVisible) && animId !== 0) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+
+    // Start loading GLB when within 320px of viewport; only render when actually visible
+    const loadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          startModelLoad();
+          loadObserver.disconnect();
+        }
+      },
+      { rootMargin: "320px" }
+    );
+    loadObserver.observe(container);
+
+    const viewObserver = new IntersectionObserver(
+      (entries) => {
+        isInView = entries[0]?.isIntersecting ?? false;
+        if (isInView) startModelLoad();
+        syncLoop();
+      },
+      { threshold: 0.02 }
+    );
+    viewObserver.observe(container);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(animId);
+      if (animId) cancelAnimationFrame(animId);
+      loadObserver.disconnect();
+      viewObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       resizeObserver.disconnect();
       canvasEl.removeEventListener("pointerdown", onPointerDown);
       canvasEl.removeEventListener("pointermove", onPointerMoveCanvas);

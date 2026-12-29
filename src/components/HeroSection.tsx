@@ -98,7 +98,9 @@ const geometries: GeometryInfo[] = [
 const HeroSection = () => {
   const [geoIndex, setGeoIndex] = useState(0);
   const [renderMode, setRenderMode] = useState<RenderMode>("solid");
-  const [level, setLevel] = useState<FractalLevel>(2);
+  const [level, setLevel] = useState<FractalLevel>(() =>
+    typeof window !== "undefined" && window.innerWidth < 768 ? 1 : 2
+  );
 
   const activeGeo = geometries[geoIndex];
 
@@ -111,10 +113,15 @@ const HeroSection = () => {
       id="hero"
       className="relative min-h-screen flex items-center overflow-hidden pt-24 pb-16"
     >
-      {/* Subtle 3D blueprint perspective backdrop */}
+      {/* Subtle 3D blueprint perspective backdrop (zero-cost radial gradients instead of heavy CSS blur) */}
       <div className="pointer-events-none absolute inset-0 bg-3d-grid opacity-55 dark:opacity-40" />
-      <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-primary/15 blur-[120px]" />
-      <div className="pointer-events-none absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-orange-500/15 blur-[130px]" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle 420px at 26% 18%, hsl(var(--primary) / 0.14), transparent 72%), radial-gradient(circle 420px at 78% 82%, hsl(24 100% 50% / 0.12), transparent 72%)",
+        }}
+      />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background" />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-10">

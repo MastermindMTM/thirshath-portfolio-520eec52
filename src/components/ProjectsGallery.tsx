@@ -168,6 +168,8 @@ const ProjectsGallery = () => {
                     <img
                       src={project.image}
                       alt={project.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
                     {/* Hover overlay scoped to thumbnail only so title/tags stay crisp */}

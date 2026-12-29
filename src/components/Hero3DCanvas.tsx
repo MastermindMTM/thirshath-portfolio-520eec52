@@ -128,7 +128,7 @@ function buildParametricSurface(
   return geo;
 }
 
-function createJerusalemCubeModel(depth: FractalLevel): ActiveModel {
+function createJerusalemCubeModel(depth: FractalLevel, isMobile: boolean): ActiveModel {
   const group = new THREE.Group();
   const disposables: { dispose: () => void }[] = [];
 
@@ -166,7 +166,7 @@ function createJerusalemCubeModel(depth: FractalLevel): ActiveModel {
   disposables.push(unitBoxGeo, cubeMat, mesh);
 
   let edgeLinesMat: THREE.LineBasicMaterial | null = null;
-  if (depth <= 2) {
+  if (depth <= (isMobile ? 1 : 2)) {
     const positions: number[] = [];
     const unitEdgeOffsets: [number, number, number, number, number, number][] = [
       [-0.5, -0.5, -0.5, 0.5, -0.5, -0.5],
@@ -267,7 +267,7 @@ function createJerusalemCubeModel(depth: FractalLevel): ActiveModel {
   };
 }
 
-function createMobiusStripModel(): ActiveModel {
+function createMobiusStripModel(isMobile: boolean): ActiveModel {
   const group = new THREE.Group();
   const disposables: { dispose: () => void }[] = [];
 
@@ -281,7 +281,7 @@ function createMobiusStripModel(): ActiveModel {
     target.set((R + v * ch) * cu, v * sh, (R + v * ch) * su);
   };
 
-  const surfGeo = buildParametricSurface(128, 22, (uNorm, vNorm, target) => {
+  const surfGeo = buildParametricSurface(isMobile ? 64 : 128, isMobile ? 12 : 22, (uNorm, vNorm, target) => {
     const u = uNorm * Math.PI * 2;
     const v = (vNorm * 2 - 1) * halfW;
     evalMobius(u, v, target);
@@ -310,13 +310,14 @@ function createMobiusStripModel(): ActiveModel {
 
   // Single continuous boundary edge (u from 0 to 4*PI traces the ONE edge!)
   const edgePts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 200; i++) {
+  const edgeSegs = isMobile ? 110 : 200;
+  for (let i = 0; i <= edgeSegs; i++) {
     const p = new THREE.Vector3();
-    evalMobius((i / 200) * Math.PI * 4, halfW, p);
+    evalMobius((i / edgeSegs) * Math.PI * 4, halfW, p);
     edgePts.push(p);
   }
   const edgeCurve = new THREE.CatmullRomCurve3(edgePts, true);
-  const edgeTubeGeo = new THREE.TubeGeometry(edgeCurve, 220, 0.032, 10, true);
+  const edgeTubeGeo = new THREE.TubeGeometry(edgeCurve, isMobile ? 110 : 220, 0.032, isMobile ? 6 : 10, true);
   const edgeTubeMat = new THREE.MeshStandardMaterial({
     color: 0xff7a1a,
     emissive: 0xff5500,
@@ -391,12 +392,12 @@ function createMobiusStripModel(): ActiveModel {
   };
 }
 
-function createKleinBottleModel(): ActiveModel {
+function createKleinBottleModel(isMobile: boolean): ActiveModel {
   const group = new THREE.Group();
   const disposables: { dispose: () => void }[] = [];
 
   // Classic Klein Bottle immersion (u in [0, PI], v in [0, 2*PI])
-  const geo = buildParametricSurface(96, 48, (uNorm, vNorm, target) => {
+  const geo = buildParametricSurface(isMobile ? 52 : 96, isMobile ? 28 : 48, (uNorm, vNorm, target) => {
     const u = uNorm * Math.PI;
     const v = vNorm * Math.PI * 2;
     const cu = Math.cos(u);
@@ -498,12 +499,12 @@ function createKleinBottleModel(): ActiveModel {
   };
 }
 
-function createTrefoilKnotModel(): ActiveModel {
+function createTrefoilKnotModel(isMobile: boolean): ActiveModel {
   const group = new THREE.Group();
   const disposables: { dispose: () => void }[] = [];
 
   const R = 1.18;
-  const geo = new THREE.TorusKnotGeometry(R, 0.3, 220, 32, 2, 3);
+  const geo = new THREE.TorusKnotGeometry(R, 0.3, isMobile ? 110 : 220, isMobile ? 18 : 32, 2, 3);
   const mat = new THREE.MeshStandardMaterial({
     color: 0x3b2a6e,
     metalness: 0.72,
@@ -588,14 +589,14 @@ function createTrefoilKnotModel(): ActiveModel {
   };
 }
 
-function createHyperboloidModel(): ActiveModel {
+function createHyperboloidModel(isMobile: boolean): ActiveModel {
   const group = new THREE.Group();
   const disposables: { dispose: () => void }[] = [];
 
   const R = 1.4;
   const H = 1.45;
   const twist = 2.08; // ~119 deg straight-line skew creating a curved waist
-  const count = 24;
+  const count = isMobile ? 16 : 24;
 
   const pA = new THREE.Vector3();
   const pB = new THREE.Vector3();
@@ -774,10 +775,11 @@ const Hero3DCanvas = ({ geometryId, renderMode, level }: Hero3DCanvasProps) => {
       return;
     }
 
+    const isMobile = window.innerWidth < 768;
     const width = container.clientWidth || 500;
     const height = container.clientHeight || 450;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
@@ -805,8 +807,8 @@ const Hero3DCanvas = ({ geometryId, renderMode, level }: Hero3DCanvasProps) => {
     const rig = new THREE.Group();
     scene.add(rig);
 
-    // Floating dust field
-    const dustCount = 90;
+    // Floating dust field (lighter on mobile)
+    const dustCount = isMobile ? 32 : 90;
     const dustPositions = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i++) {
       const r = 2.4 + Math.random() * 3.0;
@@ -870,15 +872,15 @@ const Hero3DCanvas = ({ geometryId, renderMode, level }: Hero3DCanvasProps) => {
 
       const id = geometryRef.current;
       if (id === "jerusalem-cube") {
-        activeModel = createJerusalemCubeModel(levelRef.current);
+        activeModel = createJerusalemCubeModel(levelRef.current, isMobile);
       } else if (id === "mobius-strip") {
-        activeModel = createMobiusStripModel();
+        activeModel = createMobiusStripModel(isMobile);
       } else if (id === "klein-bottle") {
-        activeModel = createKleinBottleModel();
+        activeModel = createKleinBottleModel(isMobile);
       } else if (id === "trefoil-knot") {
-        activeModel = createTrefoilKnotModel();
+        activeModel = createTrefoilKnotModel(isMobile);
       } else {
-        activeModel = createHyperboloidModel();
+        activeModel = createHyperboloidModel(isMobile);
       }
 
       rig.add(activeModel.group);
@@ -962,9 +964,15 @@ const Hero3DCanvas = ({ geometryId, renderMode, level }: Hero3DCanvasProps) => {
     resizeObserver.observe(container);
 
     let animId = 0;
+    let isInView = true;
+    let isTabVisible = !document.hidden;
     const clock = new THREE.Clock();
 
     const animate = () => {
+      if (!isInView || !isTabVisible) {
+        animId = 0;
+        return;
+      }
       animId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
@@ -989,17 +997,45 @@ const Hero3DCanvas = ({ geometryId, renderMode, level }: Hero3DCanvasProps) => {
       dustPoints.rotation.y = t * 0.035;
       grid.rotation.y = currentRotY * 0.15;
 
-      camera.position.x += (pointerNormX * 0.32 - camera.position.x) * 0.04;
-      camera.position.y += (0.45 - pointerNormY * 0.22 - camera.position.y) * 0.04;
+      if (!isMobile) {
+        camera.position.x += (pointerNormX * 0.32 - camera.position.x) * 0.04;
+        camera.position.y += (0.45 - pointerNormY * 0.22 - camera.position.y) * 0.04;
+      }
       camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
     };
 
-    animate();
+    const syncLoop = () => {
+      if (isInView && isTabVisible && animId === 0) {
+        animId = requestAnimationFrame(animate);
+      } else if ((!isInView || !isTabVisible) && animId !== 0) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isInView = entries[0]?.isIntersecting ?? true;
+        syncLoop();
+      },
+      { threshold: 0.02 }
+    );
+    intersectionObserver.observe(container);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    syncLoop();
 
     return () => {
-      cancelAnimationFrame(animId);
+      if (animId) cancelAnimationFrame(animId);
+      intersectionObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       resizeObserver.disconnect();
       canvasEl.removeEventListener("pointerdown", onPointerDown);
       canvasEl.removeEventListener("pointermove", onPointerMove);

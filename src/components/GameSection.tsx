@@ -108,6 +108,8 @@ const GameSection = () => {
                 <img
                   src={bgImage}
                   alt="Basic Car Game — Playable Unity WebGL Racing Game"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-64 md:h-80 object-cover transition-transform duration-500 group-hover:scale-105"
                 />
 
@@ -173,6 +175,7 @@ const GameSection = () => {
                         src={game.thumbnail}
                         alt={`${game.title} thumbnail`}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
